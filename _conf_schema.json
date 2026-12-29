@@ -1,0 +1,36 @@
+{
+  "enabled": {
+    "description": "Enable attachment bridge; disabled by default",
+    "type": "bool",
+    "default": false
+  },
+  "platform_id": {
+    "description": "Exact AstrBot OneBot adapter instance ID",
+    "type": "string",
+    "default": ""
+  },
+  "allowed_sessions": {
+    "description": "Exact unified session IDs (group or private), empty denies all",
+    "type": "list",
+    "default": []
+  },
+  "max_file_mib": {
+    "description": "File size limit (1-16 MiB), base64 adds overhead",
+    "type": "int",
+    "default": 8
+  },
+  "receive_enabled": {
+    "description": "Receive attachments in allowed sessions",
+    "type": "bool",
+    "default": true
+  },
+  "receive_domains": {
+    "description": "Allowed QQ download DNS suffixes (exact or subdomain)",
+    "type": "list",
+    "default": [
+      "qq.com",
+      "qpic.cn",
+      "gtimg.cn"
+    ]
+  }
+}
