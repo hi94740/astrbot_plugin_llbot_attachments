@@ -61,6 +61,24 @@ async def run():
             assert next((root/"attachments").iterdir()).read_bytes()==b"abc"
             await plugin.receive(incoming)
             assert len([x for x in calls if x[0]=="get_group_file_url"])==1
+            # Real LLBot emits both a group_upload notice and a File message.
+            # Real AstrBot uses Pydantic v1: its property setter for `file`
+            # cannot be assigned as a model field; set `file_` instead.
+            component=File(name="received.txt",url="https://ftn.qq.com/fixture")
+            incoming.message_obj.raw_message={"post_type":"message","self_id":3456,"group_id":12345,"user_id":6789,"message":[{"type":"file","data":{"file_id":"opaque-1","file_name":"received.txt","file_size":3}}]}
+            incoming.message_obj.message=[component]
+            await plugin.receive(incoming)
+            assert component.url is None and Path(component.file_).read_bytes()==b"abc"
+            assert len([x for x in calls if x[0]=="get_group_file_url"])==1
+            assert len(incoming.message_obj.message)==1
+            # Also exercise a File message received before a notice.
+            component2=File(name="another.txt",url="https://ftn.qq.com/fixture")
+            incoming.message_obj.raw_message["message"][0]["data"].update(file_id="opaque-2",file_name="another.txt")
+            incoming.message_obj.message=[component2]
+            await plugin.receive(incoming)
+            assert component2.url is None and Path(component2.file_).read_bytes()==b"abc"
+            assert len(incoming.message_obj.message)==2
+            assert len([x for x in calls if x[0]=="get_group_file_url"])==2
             print("Actual AstrBot API smoke: mixed chain order, same-session, cross-session denied, received File+metadata, deduplicated")
         finally:
             await plugin.terminate()

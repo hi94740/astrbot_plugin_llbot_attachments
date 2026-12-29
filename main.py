@@ -127,7 +127,7 @@ class AttachmentBridge(Star):
                             for part in event.message_obj.message:
                                 if isinstance(part,File) and getattr(part,"name",None)==name:
                                     part.url=None
-                                    part.file=str(root/relative)
+                                    part.file_=str(root/relative)
                         continue
                     params={"file_id":file_id,"self_id":int(event.get_self_id())}
                     if kind=="GroupMessage":params["group_id"]=int(target)
@@ -149,7 +149,7 @@ class AttachmentBridge(Star):
                     for part in chain:
                         if isinstance(part,File) and getattr(part,"name",None)==name:
                             part.url=None
-                            part.file=str(root/relative)
+                            part.file_=str(root/relative)
                 chain.append(Plain(f"[附件已保存到本会话工作区: {relative}，{len(data)} 字节]"))
                 event.message_str=(event.message_str or "")+f" [附件: {relative}]"
                 logger.info("LLBot attachment received: size=%s",len(data))
